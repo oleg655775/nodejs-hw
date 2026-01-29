@@ -24,7 +24,7 @@ app.use(
   })
 );
 
-app.get("/notes", (_, res) => {
+app.get("/notes", (req, res) => {
   res.status(200).json({ message: "Retrieved all notes" });
 });
 
@@ -33,20 +33,22 @@ app.get("/notes/:noteId", (req, res) => {
   res.status(200).json({ message: `Retrieved note with ID: ${noteId}` });
 });
 
-app.get("/test-error", () => {
-  throw new Error("Simulated server error");
+app.get("/test-error", (req, res, next) => {
+  next(new Error("Simulated server error"));
 });
 
-app.use((_, res) => {
+app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
 
-app.use((err, _, res) => {
+/* eslint-disable no-unused-vars */
+app.use((err, req, res, next) => {
   const isProd = process.env.NODE_ENV === "production";
   res.status(500).json({
     message: isProd ? "Oops, it's an error!" : err.message,
   });
 });
+/* eslint-enable no-unused-vars */
 
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on http://localhost:${PORT}`);
